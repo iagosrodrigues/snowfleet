@@ -20,7 +20,20 @@ _: {
 
         kernelPackages = pkgs.linuxPackages_cachyos;
 
-        extraModulePackages = [ config.boot.kernelPackages.new-lg4ff ];
+        extraModulePackages = with config.boot.kernelPackages; [
+          # nixpkgs splices kernelModuleMakeFlags unquoted into bash, so the
+          # kernel's `cmd_sign=...$(space)$@` runs as a command substitution.
+          (new-lg4ff.overrideAttrs {
+            preConfigure = ''
+              makeFlagsArray+=(
+                KVERSION="${kernel.modDirVersion}"
+                KDIR="${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+                KCFLAGS="-DCONFIG_LOGIWHEELS_FF -DCONFIG_LEDS_CLASS"
+                ${lib.escapeShellArgs kernelModuleMakeFlags}
+              )
+            '';
+          })
+        ];
 
         initrd = {
           systemd.enable = true;
