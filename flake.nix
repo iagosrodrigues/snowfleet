@@ -1,6 +1,9 @@
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Track nyx's pinned nixpkgs: its prebuilt linux_cachyos must match the
+    # host's kernel tooling (e.g. the module aggregator expects `modules.cer`
+    # only from kernels built by the same nixpkgs).
+    nixpkgs.follows = "chaotic/nixpkgs";
 
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:vic/import-tree";
@@ -28,8 +31,8 @@
     disko.url = "github:nix-community/disko";
     impermanence.url = "github:nix-community/impermanence";
     # Chaotic-Nyx: binary cache + bleeding-edge packages (linux_cachyos, mesa_git, ...).
-    # IMPORTANT: no `inputs.nixpkgs.follows` — pinning to nyx's own nixpkgs is
-    # required for the binary cache to match (see nyx "cache troubleshooting").
+    # IMPORTANT: no `inputs.nixpkgs.follows` — the root nixpkgs follows nyx's
+    # instead, so the binary cache matches (see nyx "cache troubleshooting").
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
