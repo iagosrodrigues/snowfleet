@@ -39,6 +39,12 @@
                 "${final.python3.withPackages (_: old.dependencies ++ [ final.honcho-ai ])}/bin/python3"
               ];
               pythonImportsCheck = old.pythonImportsCheck ++ [ "honcho" ];
+              # Our nixpkgs follows nyx's, which runs ahead of upstream's
+              # exact `==` pins.
+              pythonRelaxDeps = old.pythonRelaxDeps ++ [
+                "prompt_toolkit"
+                "markdown"
+              ];
             });
             # Paperclip ships two embedded-postgres copies (top level and under
             # @paperclipai/db). Upstream's postInstall patches only the first
