@@ -46,6 +46,13 @@
                 "markdown"
               ];
             });
+            # The remote-control device-key addon links libtss2-*, which
+            # upstream's unwrapped build does not provide.
+            chatgpt = prev.llm-agents.chatgpt.override {
+              chatgpt-unwrapped = prev.llm-agents.chatgpt.unwrapped.overrideAttrs (old: {
+                buildInputs = old.buildInputs ++ [ final.tpm2-tss ];
+              });
+            };
             # Paperclip ships two embedded-postgres copies (top level and under
             # @paperclipai/db). Upstream's postInstall patches only the first
             # one found, then deletes every @embedded-postgres platform package,
