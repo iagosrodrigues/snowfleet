@@ -193,6 +193,13 @@
               acceleration = 1.0;
               naturalScroll = false;
             }
+            {
+              enable = true;
+              name = "RDR Crush 80 Mouse";
+              vendorId = "320f";
+              productId = "5055";
+              accelerationProfile = "none";
+            }
           ];
         };
 
