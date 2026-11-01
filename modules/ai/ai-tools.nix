@@ -12,6 +12,7 @@ _: {
           llm-agents.crush
           llm-agents.gemini-cli
           llm-agents.grok
+          llm-agents.grok-bot
           llm-agents.hermes-agent
           llm-agents.opencode2
           llm-agents.orca
@@ -36,6 +37,8 @@ _: {
           ".crush"
           ".gemini"
           ".grok" # grok (config.toml incl. MCP servers, hooks)
+          ".config/Grok Bot" # Grok Bot login, settings, and Electron session data
+          ".grokbot" # Grok Bot local agent data, assets, and tool permissions
           ".hermes" # hermes-agent (HERMES_HOME: config.yaml, .env keys, state.db sessions, memories, skills, profiles)
           ".local/share/crush"
           ".local/share/opencode" # opencode (auth.json, sessions db)
