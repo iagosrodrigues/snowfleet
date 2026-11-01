@@ -43,7 +43,7 @@ _: {
         };
         userKeymaps = [
           {
-            context = "Editor && edit_prediction_conflict && showing_completions";
+            context = "Editor && edit_prediction && showing_completions";
             bindings = {
               tab = "editor::AcceptEditPrediction";
             };
