@@ -16,7 +16,7 @@ jobs:
       - uses: DeterminateSystems/magic-nix-cache-action@main
 
       - name: nix flake check
-        run: nix flake check --no-build --override-input ai-jail path:./.github/fixtures/ai-jail
+        run: nix flake check --no-build --override-input ai-jail path:./.github/fixtures/ai-jail --override-input rex path:./.github/fixtures/rex
 
   format:
     runs-on: ubuntu-latest

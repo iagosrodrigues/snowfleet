@@ -44,6 +44,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };
+    # Rex (superlogical.com): release-binary flake, token-gated until the first
+    # release; the token reaches Nix through the netrc in modules/apps/rex.nix.
+    # CI overrides it with .github/fixtures/rex.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # No `inputs.nixpkgs.follows`: its own pin keeps cache.numtide.com hits
     # (codex and other Rust/Node builds are too heavy to build locally).
     llm-agents.url = "github:numtide/llm-agents.nix";

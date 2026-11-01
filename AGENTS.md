@@ -100,6 +100,10 @@ email) go through agenix-backed files.
 `ai-jail` is an absolute `path:` input that needs a sibling checkout at
 `/home/iago/Projects/Personal/ai-jail`; flake eval resolves it even if the
 `personal` profile is dropped. CI overrides it with `.github/fixtures/ai-jail`.
+
+`rex` is a token-gated tarball flake (preview channel). Nix reads the token
+from the agenix netrc wired in `modules/apps/rex.nix`; CI overrides the input
+with `.github/fixtures/rex`, which declares only the options the repo sets.
 Organice inputs are commented out in `flake.nix` (re-enable steps are there).
 
 ## Before asserting facts

@@ -136,9 +136,11 @@ in
     personal = {
       nixos = with nixos; [
         ai-jail
+        rex
       ];
       hm = with hm; [
         organice-persistence
+        rex
         # TEMPORARILY DISABLED (disk space): re-enable together with the
         # organice inputs in flake.nix + overlay in nixpkgs-config.nix.
         # organice
