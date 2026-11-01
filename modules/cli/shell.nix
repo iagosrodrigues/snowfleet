@@ -11,7 +11,6 @@ _: {
         systemPackages = [
           pkgs.fish
           pkgs.nushell
-          pkgs.neovim
         ];
       };
     };

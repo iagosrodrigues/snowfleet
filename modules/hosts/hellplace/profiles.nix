@@ -27,6 +27,7 @@ in
         # services
         printing
         shell
+        neovim
         ssh
         tailscale
         virtualisation
@@ -34,6 +35,7 @@ in
       ];
       hm = with hm; [
         shell
+        neovim
         ssh
         dev-tools
         essentials
