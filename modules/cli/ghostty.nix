@@ -9,11 +9,11 @@ _: {
           background-opacity = 1;
           command = lib.getExe pkgs.nushell;
           font-family = [
-            "Anthrosevka Mono"
+            "Menlo"
             "Symbols Nerd Font"
           ];
-          font-size = 18;
-          theme = "Light Owl";
+          font-size = 13;
+          theme = "Night Owl";
         };
       };
     };

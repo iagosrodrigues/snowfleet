@@ -119,10 +119,10 @@
         kwin.effects.wobblyWindows.enable = true;
 
         workspace = {
-          lookAndFeel = "org.kde.breeze.desktop";
-          colorScheme = "BreezeLight";
+          lookAndFeel = "org.kde.breezedark.desktop";
+          colorScheme = "BreezeDark";
           widgetStyle = "breeze";
-          iconTheme = "breeze";
+          iconTheme = "breeze-dark";
           cursor = {
             theme = "macOS-GoldenGate";
             size = 30;
