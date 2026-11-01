@@ -6,6 +6,7 @@ _: {
         # Prefer llm-agents packages (main e9ba5d9).
         packages = with pkgs; [
           claude-desktop
+          code-cursor
           llm-agents.claude-code
           llm-agents.codex
           llm-agents.crush
@@ -26,6 +27,8 @@ _: {
           ".cache/huggingface"
           ".claude"
           ".config/Claude" # claude-desktop (login, sessions, MCP config)
+          ".config/Cursor" # Cursor settings, login, chat history
+          ".cursor" # Cursor extensions and agent state
           ".config/opencode"
           ".cache/opencode"
           ".codex"
