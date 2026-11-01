@@ -234,6 +234,30 @@ nix develop -c deadnix .
 nix flake update
 ```
 
+### Preview an update before switching
+
+From this checkout, run `nix flake update`, then `nrp` to compare the running
+system with the candidate configuration. The `nrp` alias is available in
+fish and nushell; the command is also installed as `nix-preview`.
+Before installing this change, use `bash scripts/nix-preview` directly.
+An optional flake path is accepted, for example `nrp /path/to/snowfleet`.
+
+The preview builds or downloads the candidate so it can report actual
+package versions (current → candidate), package size changes, and total
+closure sizes in MiB/GiB with their difference. It does not change
+`flake.lock`, activate the configuration, or require sudo. Without a prior
+`nix flake update`, it compares against the inputs already locked in the
+checkout. Build failures stop the preview instead of comparing stale output.
+
+Closure size includes all dependencies; it is not the download size or an
+estimate of freed disk space, since old generations remain in the store.
+The candidate is retained by a symlink under
+`${XDG_CACHE_HOME:-$HOME/.cache}/nix-preview/<hostname>` until the next
+preview replaces it (or you remove the symlink).
+
+After reviewing, use `nrs` to switch. Keep the configuration and lock file
+unchanged between preview and switch to build the same candidate.
+
 To enable the versioned Git hooks in this repository:
 
 ```bash

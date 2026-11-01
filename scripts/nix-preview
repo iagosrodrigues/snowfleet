@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: nix-preview [flake-path]
+
+Build the current host's configuration (default flake: .), then compare it
+with the running system. Downloads/builds packages without activating them
+or updating flake.lock. Run nix flake update first to preview newer inputs.
+EOF
+}
+
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+  usage
+  exit 0
+fi
+if (( $# > 1 )) || [[ ${1:-} == -* || ${1:-} == *'#'* ]]; then
+  usage >&2
+  exit 2
+fi
+
+flake=${1:-.}
+host=$(< /proc/sys/kernel/hostname)
+current=$(readlink -e /run/current-system)
+cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/nix-preview
+mkdir -p "$cache_dir"
+
+printf 'Building candidate for %s (without activation)...\n' "$host"
+candidate=$(nix build \
+  "$flake#nixosConfigurations.\"$host\".config.system.build.toplevel" \
+  --no-update-lock-file --out-link "$cache_dir/$host" --print-out-paths)
+
+printf '\nPackage versions and size changes:\n'
+nix store diff-closures "$current" "$candidate"
+
+sizes=$(nix path-info --json --json-format 1 --closure-size "$current" "$candidate")
+current_size=$(jq -er --arg path "$current" '.[$path].closureSize' <<< "$sizes")
+candidate_size=$(jq -er --arg path "$candidate" '.[$path].closureSize' <<< "$sizes")
+delta=$((candidate_size - current_size))
+sign=
+if (( delta > 0 )); then
+  sign=+
+fi
+
+printf '\nTotal closure (system and all dependencies):\n'
+printf '  Current:    %s\n' "$(numfmt --to=iec-i --suffix=B --format='%.2f' "$current_size")"
+printf '  Candidate:  %s\n' "$(numfmt --to=iec-i --suffix=B --format='%.2f' "$candidate_size")"
+printf '  Difference: %s%s\n' "$sign" "$(numfmt --to=iec-i --suffix=B --format='%.2f' -- "$delta")"
+printf '\nThis is closure size, not download size or disk space freed.\n'
+printf 'Old generations remain in the store. No configuration was activated.\n'
+printf 'Candidate retained at: %s\n' "$cache_dir/$host"

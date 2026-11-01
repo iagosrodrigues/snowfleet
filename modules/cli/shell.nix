@@ -20,6 +20,16 @@ _: {
   flake.modules.homeManager.shell =
     { lib, pkgs, ... }:
     let
+      nixPreview = pkgs.writeShellApplication {
+        name = "nix-preview";
+        runtimeInputs = with pkgs; [
+          nix
+          jq
+          coreutils
+        ];
+        text = builtins.readFile ../../scripts/nix-preview;
+      };
+
       ezaAliases = {
         # ls = "eza --icons=always";
         # ll = "eza --icons=always -l";
@@ -27,17 +37,12 @@ _: {
       };
 
       nixRebuildAliases = {
-        nrs = "nixos-rebuild switch --sudo --flake .#(hostname) &| ${lib.getExe pkgs.nix-output-monitor}";
-        nrt = "nixos-rebuild test --sudo --flake .#(hostname) &| ${lib.getExe pkgs.nix-output-monitor}";
-      };
-
-      nushellNixRebuildAliases = {
-        nrs = "nixos-rebuild switch --sudo --flake .#(hostname) | ${lib.getExe pkgs.nix-output-monitor}";
-        nrt = "nixos-rebuild test --sudo --flake .#(hostname) | ${lib.getExe pkgs.nix-output-monitor}";
+        nrp = lib.getExe nixPreview;
+        nrs = "nixos-rebuild switch --sudo --flake .#hellplace";
+        nrt = "nixos-rebuild test --sudo --flake .#hellplace";
       };
     in
     {
-      home.sessionVariables.EDITOR = "nvim";
       systemd.user.sessionVariables.EDITOR = "nvim";
 
       programs = {
@@ -48,9 +53,10 @@ _: {
 
         nushell = {
           enable = true;
+          loadSessionVariables = true;
           shellAliases =
             ezaAliases
-            // nushellNixRebuildAliases
+            // nixRebuildAliases
             // {
               # Drop into fish when a script or habit still expects it
               fish = "fish";
@@ -93,18 +99,22 @@ _: {
         };
       };
 
-      home.persistence."/persist" = {
-        directories = [
-          ".local/share/fish"
-          ".local/share/zoxide"
-        ];
-        # Persist history only — not the whole dir, so HM can deploy config.nu/env.nu
-        files = [
-          ".config/nushell/history.txt"
-          ".config/nushell/history.sqlite3"
-          ".config/nushell/history.sqlite3-wal"
-          ".config/nushell/history.sqlite3-shm"
-        ];
+      home = {
+        packages = [ nixPreview ];
+        sessionVariables.EDITOR = "nvim";
+        persistence."/persist" = {
+          directories = [
+            ".local/share/fish"
+            ".local/share/zoxide"
+          ];
+          # Persist history only — not the whole dir, so HM can deploy config.nu/env.nu
+          files = [
+            ".config/nushell/history.txt"
+            ".config/nushell/history.sqlite3"
+            ".config/nushell/history.sqlite3-wal"
+            ".config/nushell/history.sqlite3-shm"
+          ];
+        };
       };
     };
 }
