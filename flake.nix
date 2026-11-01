@@ -44,10 +44,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # No `inputs.nixpkgs.follows`: its own pin keeps cache.numtide.com hits
+    # (codex and other Rust/Node builds are too heavy to build locally).
+    llm-agents.url = "github:numtide/llm-agents.nix";
     opencode = {
       url = "github:anomalyco/opencode";
       inputs.nixpkgs.follows = "nixpkgs";

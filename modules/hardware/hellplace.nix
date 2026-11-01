@@ -35,17 +35,14 @@ _: {
           })
         ];
 
-        initrd = {
-          systemd.enable = true;
-          availableKernelModules = [
-            "nvme"
-            "xhci_pci"
-            "ahci"
-            "usbhid"
-            "usb_storage"
-            "sd_mod"
-          ];
-        };
+        initrd.availableKernelModules = [
+          "nvme"
+          "xhci_pci"
+          "ahci"
+          "usbhid"
+          "usb_storage"
+          "sd_mod"
+        ];
 
         kernelModules = [
           "amdgpu"
