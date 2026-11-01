@@ -32,7 +32,6 @@ _: {
           ".cursor" # Cursor extensions and agent state
           ".config/opencode"
           ".cache/opencode"
-          ".codex"
           ".config/crush"
           ".crush"
           ".gemini"

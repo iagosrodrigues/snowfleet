@@ -16,7 +16,7 @@ _: {
 
       home.persistence."/persist".directories = [
         ".config/ChatGPT" # Electron userData (login, sessions)
-        # Codex data (~/.codex) is persisted in ai-tools.nix (same profile).
+        ".codex" # Codex app data
       ];
     };
 }
