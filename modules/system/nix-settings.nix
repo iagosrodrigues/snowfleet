@@ -8,7 +8,7 @@ _: {
           "pipe-operators"
         ];
         auto-optimise-store = true;
-        # Cap per-build parallelism; 32-thread cargo builds (codex) peak >22 GB.
+        # Cap per-build parallelism; 32-thread cargo builds can peak >22 GB.
         cores = 16;
         trusted-users = [
           "iago"
@@ -39,6 +39,13 @@ _: {
       };
 
       optimise.automatic = true;
+    };
+
+    # Builds run in the daemon's cgroup. Kill a runaway build instead of
+    # letting it push the desktop into the on-disk swapfile (30 GiB RAM).
+    systemd.services.nix-daemon.serviceConfig = {
+      MemoryMax = "20G";
+      MemorySwapMax = "2G";
     };
 
     programs.nix-ld.enable = true;
