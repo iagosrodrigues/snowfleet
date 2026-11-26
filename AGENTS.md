@@ -14,7 +14,7 @@ workflow); this file only holds what an agent needs to edit safely.
    profiles in `modules/hosts/hellplace/profiles.nix`
    (`core`, `desktop-kde`, `gaming`, `ai`, `apps-daily`, `personal`), and
    `modules/hosts/hellplace/default.nix` adds host-only pieces (hardware,
-   secrets, disko, impermanence, chaotic). A new module must be added to a
+   secrets, disko, impermanence). A new module must be added to a
    profile to take effect.
 
 `archive/` sits outside import-tree (see `archive/README.md`).

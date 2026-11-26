@@ -31,6 +31,7 @@ in
         ssh
         tailscale
         virtualisation
+        k3s
         platform-dns
       ];
       hm = with hm; [
@@ -41,7 +42,6 @@ in
         essentials
         user-persistence
         tmux
-        zellij
         tailscale
         virtualisation
         coolercontrol
@@ -51,6 +51,9 @@ in
     desktop-kde = {
       nixos = with nixos; [
         kde
+        niri
+        gnome
+        immersed
         audio
         bluetooth
         fonts
@@ -58,6 +61,9 @@ in
       ];
       hm = with hm; [
         kde
+        gnome
+        immersed
+        ashell
         audio
         sunshine
       ];
@@ -90,6 +96,7 @@ in
         chatgpt-desktop
         comfyui
         delta
+        hex
         lmstudio
         ollama
         paperclip
@@ -118,6 +125,7 @@ in
         firefox-nightly
         google-chrome
         helium-browser
+        ladybird
         # apps / media
         discord
         telegram

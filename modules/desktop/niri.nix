@@ -5,8 +5,11 @@
 }:
 {
   flake.modules.nixos.niri =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
     {
+      services.displayManager.defaultSession = lib.mkForce "niri";
+      security.pam.services.swaylock = { };
+
       programs.niri = {
         enable = true;
         package = self.packages.${pkgs.stdenv.hostPlatform.system}.niri;
@@ -65,8 +68,8 @@
           outputs."DP-1".mode = "2560x1440@74.924";
 
           cursor = {
-            xcursor-theme = "macOS";
-            xcursor-size = 54;
+            xcursor-theme = "macOS-GoldenGate";
+            xcursor-size = 60;
           };
 
           window-rules = [

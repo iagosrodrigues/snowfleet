@@ -5,15 +5,18 @@ _: {
       home = {
         # Prefer llm-agents packages (main e9ba5d9).
         packages = with pkgs; [
+          antigravity-ide-fhs
           claude-desktop
           code-cursor
           llm-agents.claude-code
           llm-agents.codex
           llm-agents.crush
-          llm-agents.gemini-cli
+          llm-agents.cursor-agent
+          llm-agents.antigravity-cli
+          llm-agents.antigravity-hub
           llm-agents.grok
           llm-agents.grok-bot
-          llm-agents.hermes-agent
+          llm-agents.herdr-app
           llm-agents.opencode2
           llm-agents.orca
           llm-agents.pi
@@ -25,8 +28,11 @@ _: {
 
         persistence."/persist".directories = [
           ".agents" # shared agent skills (~/.agents/skills), e.g. installed by `rea setup`
+          ".antigravity-ide" # Antigravity IDE extensions and state
           ".cache/huggingface"
           ".claude"
+          ".config/Antigravity" # antigravity-hub (Electron userData, login, sessions)
+          ".config/Antigravity IDE" # Antigravity IDE settings, login, Electron userData
           ".config/Claude" # claude-desktop (login, sessions, MCP config)
           ".config/Cursor" # Cursor settings, login, chat history
           ".cursor" # Cursor extensions and agent state
@@ -38,7 +44,9 @@ _: {
           ".grok" # grok (config.toml incl. MCP servers, hooks)
           ".config/Grok Bot" # Grok Bot login, settings, and Electron session data
           ".grokbot" # Grok Bot local agent data, assets, and tool permissions
-          ".hermes" # hermes-agent (HERMES_HOME: config.yaml, .env keys, state.db sessions, memories, skills, profiles)
+          ".config/herdr-app"
+          ".config/herdr-core"
+          ".local/state/herdr-core"
           ".local/share/crush"
           ".local/share/opencode" # opencode (auth.json, sessions db)
           ".local/state/opencode"
@@ -48,38 +56,6 @@ _: {
           "orca" # orca default workspaceDir (~/orca/workspaces): the git worktrees it creates
           ".pi"
         ];
-      };
-
-      # hermes-agent messaging gateway (Telegram etc.; tokens in ~/.hermes/.env).
-      # Declared here because `hermes gateway install` writes a unit that runs
-      # the bare store python, which cannot import hermes_cli.
-      systemd.user.services.hermes-gateway = {
-        Unit = {
-          Description = "Hermes Agent Gateway";
-          After = [ "network-online.target" ];
-          Wants = [ "network-online.target" ];
-          StartLimitIntervalSec = 0;
-        };
-        Service = {
-          ExecStart = "${pkgs.llm-agents.hermes-agent}/bin/hermes gateway run";
-          ExecReload = "${pkgs.coreutils}/bin/kill -USR1 $MAINPID";
-          WorkingDirectory = "%h/.hermes";
-          Environment = [
-            "HERMES_HOME=%h/.hermes"
-            "HERMES_SUPERVISED_CHILD=1"
-            # Agent tool calls need the user's packages, not systemd's bare PATH.
-            "PATH=/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin"
-          ];
-          Restart = "always";
-          RestartSec = 5;
-          # 75 = gateway-requested restart, 78 = config error (don't loop).
-          RestartForceExitStatus = 75;
-          SuccessExitStatus = 75;
-          RestartPreventExitStatus = 78;
-          KillMode = "mixed";
-          TimeoutStopSec = 70;
-        };
-        Install.WantedBy = [ "default.target" ];
       };
     };
 }

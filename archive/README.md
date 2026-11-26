@@ -15,7 +15,7 @@ selects modules that live under `modules/` and are listed in
 
 1. Move the file back under the appropriate `modules/` (or `pkgs/`) path:
    ```bash
-   git mv archive/desktop/niri.nix modules/desktop/
+   git mv archive/apps/nixvim.nix modules/apps/
    ```
 2. `git add` the restored path (flake evaluation only sees tracked files).
 3. Wire it in:
@@ -33,9 +33,6 @@ selects modules that live under `modules/` and are listed in
 
 | Path | Why archived |
 |------|----------------|
-| `desktop/niri.nix` | Niri compositor + wrapper package; not selected on hellplace (KDE is active). |
-| `desktop/gnome.nix` | GNOME DE fallback; not selected on hellplace. |
-| `desktop/ashell.nix` | Ashell status bar (niri companion); not selected on hellplace. |
 | `apps/nixvim.nix` | nixvim HM config; not listed on hellplace. |
 | `pkgs/zed-editor.nix` | Custom FHS-wrapped Zed package; overlay line was already commented out (`modules/editors/zed.nix` uses stock `programs.zed-editor`). |
 
@@ -43,4 +40,5 @@ selects modules that live under `modules/` and are listed in
 
 - **`gamemode`** — activated on hellplace in Task 3 (pairs with Steam/VR), not experimental.
 - **`claude-desktop` module** — still on the hellplace HM path (persistence for `.config/Claude`) and package via `pkgs/claude-desktop.nix` + overlay.
-- **Flake inputs** `niri` / `ashell` — still declared in `flake.nix` (niri overlay remains in nixpkgs-config); pruning inputs is out of scope for this archive pass.
+- **GNOME** — active alongside KDE on hellplace; the KDE module owns the login manager.
+- **Niri and Ashell** — active under `modules/desktop/`, selected alongside KDE on hellplace.

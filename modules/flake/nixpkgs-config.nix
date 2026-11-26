@@ -33,22 +33,9 @@
           llm-agents =
             let
               agentsPkgs = inputs.llm-agents.inputs.nixpkgs.legacyPackages.${final.stdenv.hostPlatform.system};
-              honcho-ai = agentsPkgs.callPackage ../../pkgs/honcho-ai.nix { };
             in
             prev.llm-agents
             // {
-              # Hermes bundles the Honcho plugin but omits its optional Python
-              # SDK. Add it to both the CLI closure and the Python used by TUI
-              # workers.
-              hermes-agent = prev.llm-agents.hermes-agent.overridePythonAttrs (old: {
-                dependencies = old.dependencies ++ [ honcho-ai ];
-                makeWrapperArgs = old.makeWrapperArgs ++ [
-                  "--set"
-                  "HERMES_PYTHON"
-                  "${agentsPkgs.python3.withPackages (_: old.dependencies ++ [ honcho-ai ])}/bin/python3"
-                ];
-                pythonImportsCheck = old.pythonImportsCheck ++ [ "honcho" ];
-              });
               # The remote-control device-key addon links libtss2-*, which
               # upstream's unwrapped build does not provide.
               chatgpt = prev.llm-agents.chatgpt.override {
@@ -95,6 +82,7 @@
           anthrosevka-mono = final.callPackage ../../pkgs/anthrosevka-mono.nix { };
           claude-desktop = final.callPackage ../../pkgs/claude-desktop.nix { };
           helium-browser = final.callPackage ../../pkgs/helium-browser.nix { };
+          ladybird = final.callPackage ../../pkgs/ladybird.nix { };
           macos-goldengate-cursor = final.callPackage ../../pkgs/macos-goldengate-cursor.nix { };
           proton-drive-cli = final.callPackage ../../pkgs/proton-drive-cli.nix { };
           # TEMPORARILY DISABLED (disk space) together with the organice inputs

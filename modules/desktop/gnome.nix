@@ -1,26 +1,19 @@
 _: {
   flake.modules.nixos.gnome =
     { pkgs, ... }:
-    {
-      services = {
-        xserver = {
-          enable = true;
-          videoDrivers = [ "amdgpu" ];
-          xkb = {
-            layout = "us";
-            variant = "intl";
-          };
+    let
+      clipboardIndicator = pkgs.gnomeExtensions.clipboard-indicator.overrideAttrs {
+        version = "74";
+        src = pkgs.fetchzip {
+          url = "https://extensions.gnome.org/extension-data/clipboard-indicatortudmotu.com.v74.shell-extension.zip";
+          hash = "sha256-mdhWlN4ATRZvw6Kmr10x956nOJANwD+kttM2qajTWUU=";
+          stripRoot = false;
         };
-
-        displayManager.gdm = {
-          enable = true;
-          wayland = true;
-          autoSuspend = false;
-        };
-
-        desktopManager.gnome.enable = true;
-        gnome.gnome-keyring.enable = true;
       };
+    in
+    {
+      services.desktopManager.gnome.enable = true;
+      services.gnome.gnome-keyring.enable = true;
 
       environment.gnome.excludePackages = with pkgs; [
         decibels
@@ -43,14 +36,14 @@ _: {
       ];
 
       environment.systemPackages = with pkgs; [
+        clipboardIndicator
         gnomeExtensions.appindicator
         gnomeExtensions.astra-monitor
         gnomeExtensions.bluetooth-battery-meter
-        gnomeExtensions.clipboard-indicator
         gnomeExtensions.dash-to-panel
         gnomeExtensions.simpleweather
+        gnomeExtensions.user-themes
         gnome-extension-manager
-        gnome-shell-extensions
         gnome-tweaks
         nautilus
         resources
@@ -68,19 +61,21 @@ _: {
       dconf.settings = {
         "org/gnome/shell" = {
           disable-user-extensions = false;
-          enabled-extensions = [
-            "Bluetooth-Battery-Meter@maniacx.github.com"
-            "appindicatorsupport@rgcjonas.gmail.com"
-            "clipboard-indicator@tudmotu.com"
-            "dash-to-panel@jderose9.github.com"
-            "monitor@astraext.github.io"
-            "user-theme@gnome-shell-extensions.gcampax.github.com"
-          ];
+          enabled-extensions = map (extension: extension.extensionUuid) (
+            with pkgs.gnomeExtensions;
+            [
+              bluetooth-battery-meter
+              appindicator
+              clipboard-indicator
+              dash-to-panel
+              astra-monitor
+              user-themes
+            ]
+          );
           favorite-apps = [
             "brave-browser.desktop"
             "com.mitchellh.ghostty.desktop"
             "dev.zed.Zed.desktop"
-            "code.desktop"
             "org.telegram.desktop.desktop"
             "steam.desktop"
             "org.gnome.Nautilus.desktop"
@@ -101,7 +96,6 @@ _: {
         };
 
         "org/gnome/desktop/interface" = {
-          force = true;
           color-scheme = "prefer-dark";
           document-font-name = "IBM Plex Sans 10";
           font-name = "IBM Plex Sans 10";
@@ -113,10 +107,6 @@ _: {
         "org/gnome/desktop/peripherals/mouse" = {
           accel-profile = "flat";
           speed = 1.0;
-        };
-
-        "org/gnome/mutter" = {
-          experimental-features = [ ];
         };
 
         "org/gnome/nautilus/list-view" = {
@@ -142,21 +132,21 @@ _: {
           default-zoom-level = "medium";
         };
 
+        "org/gnome/nautilus/preferences" = {
+          default-folder-viewer = "list-view";
+          search-filter-time-type = "last_modified";
+        };
+
         "org/gnome/shell/extensions/clipboard-indicator" = {
           history-size = 100;
           move-item-first = true;
         };
 
-        "org/gnome/nautilus/preferences" = {
-          default-folder-viewer = "list-view";
-          migrated-gtk-settings = true;
-          search-filter-time-type = "last_modified";
-        };
-
         "org/gnome/settings-daemon/plugins/color" = {
           night-light-enabled = true;
-          night-light-schedule-from = "18.0";
-          night-light-schedule-to = "06.0";
+          night-light-schedule-automatic = false;
+          night-light-schedule-from = 18.0;
+          night-light-schedule-to = 6.0;
           night-light-temperature = lib.gvariant.mkUint32 4700;
         };
 
@@ -168,9 +158,55 @@ _: {
         "org/gnome/shell/extensions/dash-to-panel" = {
           panel-positions = ''{"0":"BOTTOM"}'';
           panel-sizes = ''{"0":48}'';
-          taskbar-position = "CENTERED_MONITOR";
-          show-appmenu-btn = false;
-          show-show-apps-button = true;
+          panel-element-positions = builtins.toJSON {
+            "0" = [
+              {
+                element = "showAppsButton";
+                visible = true;
+                position = "stackedTL";
+              }
+              {
+                element = "activitiesButton";
+                visible = false;
+                position = "stackedTL";
+              }
+              {
+                element = "leftBox";
+                visible = true;
+                position = "stackedTL";
+              }
+              {
+                element = "taskbar";
+                visible = true;
+                position = "centerMonitor";
+              }
+              {
+                element = "centerBox";
+                visible = true;
+                position = "stackedBR";
+              }
+              {
+                element = "rightBox";
+                visible = true;
+                position = "stackedBR";
+              }
+              {
+                element = "dateMenu";
+                visible = true;
+                position = "stackedBR";
+              }
+              {
+                element = "systemMenu";
+                visible = true;
+                position = "stackedBR";
+              }
+              {
+                element = "desktopButton";
+                visible = true;
+                position = "stackedBR";
+              }
+            ];
+          };
         };
       };
 
@@ -179,11 +215,9 @@ _: {
         colorScheme = "dark";
         gtk4.theme = config.gtk.theme;
 
-        # cursorTheme = {
-        #   package = pkgs.rose-pine-cursor;
-        #   name = "Rose Pine Cursor";
-        #   size = 48;
-        # };
+        cursorTheme = {
+          inherit (config.home.pointerCursor) package name size;
+        };
 
         font = {
           name = "IBM Plex Sans";
@@ -201,15 +235,13 @@ _: {
         };
       };
 
-      # Override compose table so dead_acute + c/C produces cedilla
-      # instead of c-acute, matching Windows/macOS behavior.
-      # Mutter reads this via libxkbcommon on Wayland.
-      home.file.".XCompose".text = ''
-        include "%L"
-
-        <dead_acute> <c> : "ç" ccedilla
-        <dead_acute> <C> : "Ç" Ccedilla
-      '';
+      # Home Manager owns GTK appearance files previously generated by KDE.
+      gtk.gtk2.force = true;
+      xdg.configFile = {
+        "gtk-3.0/settings.ini".force = true;
+        "gtk-4.0/settings.ini".force = true;
+        "gtk-4.0/gtk.css".force = true;
+      };
 
       home.persistence."/persist".directories = [
         ".config/dconf"

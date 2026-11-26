@@ -50,7 +50,7 @@
           enable = true;
           package = pkgs.macos-goldengate-cursor;
           name = "macOS-GoldenGate";
-          size = 30;
+          size = 60;
         };
 
         sessionVariables = {
@@ -125,13 +125,13 @@
           iconTheme = "breeze-dark";
           cursor = {
             theme = "macOS-GoldenGate";
-            size = 30;
+            size = 60;
           };
         };
 
         fonts.fixedWidth = {
           family = "Anthrosevka Mono";
-          pointSize = 10;
+          pointSize = 12;
         };
 
         panels = [

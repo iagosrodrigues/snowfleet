@@ -18,8 +18,8 @@ discovery.
 - **Secrets** -- [agenix](https://github.com/ryantm/agenix) +
   [agenix-rekey](https://github.com/oddlama/agenix-rekey) (YubiKey master
   identity)
-- **Desktop** -- KDE Plasma 6 (`plasma-login-manager`) with plasma-manager;
-  experimental DE modules (GNOME, niri, ashell) live under `archive/desktop/`
+- **Desktop** -- KDE Plasma 6 (`plasma-login-manager`) with plasma-manager,
+  plus Niri with Ashell; GNOME lives under `archive/desktop/`
 - **Gaming** -- Steam with Proton-GE, GameMode, WiVRn (wireless VR)
 - **AI/ML** -- Ollama (ROCm), Open WebUI, ComfyUI
 - **AMD GPU** -- ROCm runtime, LACT control, hardware video acceleration
@@ -38,7 +38,7 @@ modules/
 ├── hardware/                     # Machine-specific hardware (hellplace → hellplace-hardware)
 ├── users/                        # User definitions + user-persistence
 ├── system/                       # NixOS system modules (audio, fonts, networking, agenix, …)
-├── desktop/                      # Active DE(s) on the host (kde)
+├── desktop/                      # Active desktops and bar (kde, niri, ashell)
 ├── gaming/                       # steam, gamemode, vr
 ├── editors/                      # zed, vscode, intellij, amp, opencode
 ├── browsers/                     # brave, firefox-nightly, helium-browser
@@ -48,7 +48,7 @@ modules/
 └── cli/                          # CLI + terminal (ghostty, shell, tmux, essentials, …)
 pkgs/                             # Custom packages (callPackage); overlaid via flake/nixpkgs-config
 archive/                          # Outside import-tree: experimental / unused modules & pkgs
-├── desktop/                      # niri, gnome, ashell
+├── desktop/                      # gnome
 ├── apps/                         # nixvim
 └── pkgs/                         # zed-editor (custom FHS wrapper)
 secrets/                          # agenix source secrets + rekeyed/<host>/
@@ -186,9 +186,7 @@ To evaluate or build on another machine you must either:
 Public value is the **composition model** (import-tree → registered modules →
 named profiles → host), not a hydra-pure `nix build` for arbitrary clones.
 
-Archive inputs (`niri`, `ashell`, …) may still appear in `flake.nix` for
-historical lock entries or archive modules; unused archive code is outside
-import-tree under `archive/`.
+Unused archive code is outside import-tree under `archive/`.
 
 ### Non-redistributable assets
 
@@ -241,22 +239,28 @@ system with the candidate configuration. The `nrp` alias is available in
 fish and nushell; the command is also installed as `nix-preview`.
 Before installing this change, use `bash scripts/nix-preview` directly.
 An optional flake path is accepted, for example `nrp /path/to/snowfleet`.
+The terminal report uses colors; set `NO_COLOR` to disable them. Redirected output is plain text.
 
-The preview builds or downloads the candidate so it can report actual
-package versions (current → candidate), package size changes, and total
-closure sizes in MiB/GiB with their difference. It does not change
-`flake.lock`, activate the configuration, or require sudo. Without a prior
-`nix flake update`, it compares against the inputs already locked in the
-checkout. Build failures stop the preview instead of comparing stale output.
+The preview evaluates package versions without building or downloading candidate
+packages. It lists versions found in the running system's closure → versions
+selected by `environment.systemPackages` and each Home Manager user's
+`home.packages`, including packages added by enabled program modules.
+Only candidate versions absent from the running closure are reported.
 
-Closure size includes all dependencies; it is not the download size or an
-estimate of freed disk space, since old generations remain in the store.
-The candidate is retained by a symlink under
-`${XDG_CACHE_HOME:-$HOME/.cache}/nix-preview/<hostname>` until the next
-preview replaces it (or you remove the symlink).
+This is a scoped preview: it does not report removals or compare every
+transitive dependency. An existing dependency can satisfy a version match;
+a no-change result does not prove the explicit installed package lists are
+identical. Multiple current versions are shown when a candidate version changes.
+Package sizes are not measured because that requires realized outputs.
 
-After reviewing, use `nrs` to switch. Keep the configuration and lock file
-unchanged between preview and switch to build the same candidate.
+Evaluation may download flake inputs, but candidate package builds and
+fetches are disabled, including import-from-derivation. The command does not
+change `flake.lock`, activate the configuration, or require sudo. Without a
+prior `nix flake update`, it compares against the inputs already locked in
+the checkout. Evaluation failures stop the preview without a partial report.
+
+After reviewing, use `nrs` to build and switch. Keep the configuration and lock
+file unchanged between preview and switch to use the same selected versions.
 
 To enable the versioned Git hooks in this repository:
 

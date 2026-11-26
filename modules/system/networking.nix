@@ -1,6 +1,13 @@
 _: {
   flake.modules.nixos.networking = {
-    networking.networkmanager.enable = true;
+    networking = {
+      networkmanager.enable = true;
+      firewall = {
+        # LocalSend discovery and file transfers.
+        allowedTCPPorts = [ 53317 ];
+        allowedUDPPorts = [ 53317 ];
+      };
+    };
 
     environment.persistence."/persist".directories = [
       "/var/lib/NetworkManager"

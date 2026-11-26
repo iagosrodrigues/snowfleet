@@ -1,9 +1,6 @@
 {
   inputs = {
-    # Track nyx's pinned nixpkgs: its prebuilt linux_cachyos must match the
-    # host's kernel tooling (e.g. the module aggregator expects `modules.cer`
-    # only from kernels built by the same nixpkgs).
-    nixpkgs.follows = "chaotic/nixpkgs";
+    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:vic/import-tree";
@@ -30,10 +27,6 @@
 
     disko.url = "github:nix-community/disko";
     impermanence.url = "github:nix-community/impermanence";
-    # Chaotic-Nyx: binary cache + bleeding-edge packages (linux_cachyos, mesa_git, ...).
-    # IMPORTANT: no `inputs.nixpkgs.follows` — the root nixpkgs follows nyx's
-    # instead, so the binary cache matches (see nyx "cache troubleshooting").
-    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -61,6 +54,12 @@
     # Delta (delta.dev, by Zed) — official flake wrapping the Linux binaries.
     delta = {
       url = "github:zed-industries/delta-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Hex (Anomaly) — local voice dictation; follows our nixpkgs so its glibc
+    # matches the system graphics drivers (see hex docs/nix.md).
+    hex = {
+      url = "github:anomalyco/hex";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Personal path inputs (not portable). Require sibling checkouts at the

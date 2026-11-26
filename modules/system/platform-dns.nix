@@ -1,9 +1,8 @@
 _: {
   # dnsmasq on loopback is the system resolver: resolveLocalQueries (default)
   # points resolvconf at 127.0.0.1, and upstreams come from DHCP (the router).
-  # platform.test goes to the Platform project's CoreDNS so host browsers
-  # resolve *.platform.test (see Platform docs/runbooks/host-dns.md), and the
-  # tailnet suffix goes to Tailscale MagicDNS.
+  # platform.test resolves to the Platform's LAN edge, and the tailnet suffix
+  # goes to Tailscale MagicDNS.
   flake.modules.nixos.platform-dns = {
     security.pki.certificateFiles = [ ./platform-ca.crt ];
 
@@ -16,10 +15,9 @@ _: {
     services.dnsmasq = {
       enable = true;
       settings = {
-        server = [
-          "/platform.test/172.30.0.10"
-          "/tail5ef57.ts.net/100.100.100.100"
-        ];
+        address = [ "/platform.test/192.168.2.239" ];
+        local = [ "/platform.test/" ];
+        server = [ "/tail5ef57.ts.net/100.100.100.100" ];
         # Loopback only: libvirt runs its own dnsmasq on virbr0.
         # resolvconf lists both 127.0.0.1 and ::1 as nameservers.
         listen-address = [

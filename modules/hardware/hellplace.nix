@@ -18,8 +18,6 @@ _: {
           efi.canTouchEfiVariables = true;
         };
 
-        kernelPackages = pkgs.linuxPackages_cachyos;
-
         extraModulePackages = with config.boot.kernelPackages; [
           # nixpkgs splices kernelModuleMakeFlags unquoted into bash, so the
           # kernel's `cmd_sign=...$(space)$@` runs as a command substitution.
@@ -127,9 +125,9 @@ _: {
         # sched-ext (kernel ≥6.12): BPF scheduler swap-able at runtime.
         # bpfland prioritises interactive tasks (gaming/UI) under CPU load —
         # better fit than the default rustland for "game while compiling".
-        scx = {
+        scx-loader = {
           enable = true;
-          scheduler = "scx_bpfland";
+          config.default_sched = "scx_bpfland";
         };
 
         # btrbk.instances.btrbk = {
