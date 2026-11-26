@@ -39,16 +39,16 @@
 }:
 let
   pname = "helium-browser";
-  version = "0.20.3.1";
+  version = "0.22.2.1";
 
   architectures = {
     x86_64-linux = {
       debArch = "amd64";
-      hash = "sha256-DtVlqWSy+49pcg1x90A+m7JDNImu+4SV9ldmrhXDstU=";
+      hash = "sha256-9AXe1VdIPUyuYID47PsGU+/IGjBHKPTwvRIOCeLlkfE=";
     };
     aarch64-linux = {
       debArch = "arm64";
-      hash = "sha256-75iZjrLLOrtRjrasotN8oefpCS7M8j2AW9XfbWu+YQ0=";
+      hash = "sha256-2nnloIli+Vv1ke9Oe8Fiy52jjP2EQtw9UJgtJP2b4ZY=";
     };
   };
 

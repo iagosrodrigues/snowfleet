@@ -3,19 +3,25 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: nix-preview [flake-path]
+Uso: nix-preview [caminho-do-flake]
 
-Build the current host's configuration (default flake: .), then compare it
-with the running system. Downloads/builds packages without activating them
-or updating flake.lock. Run nix flake update first to preview newer inputs.
+Compara as versões selecionadas para este host com o sistema em execução.
+O flake padrão é .; não compila nem baixa os pacotes candidatos.
+Execute nix flake update antes para consultar versões mais novas.
+A avaliação pode baixar inputs do flake, sem alterar flake.lock ou ativar nada.
+NO_COLOR desativa as cores; saída redirecionada também não recebe cores.
 EOF
 }
 
+if (( $# > 1 )); then
+  usage >&2
+  exit 2
+fi
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
   usage
   exit 0
 fi
-if (( $# > 1 )) || [[ ${1:-} == -* || ${1:-} == *'#'* ]]; then
+if [[ ${1:-} == -* || ${1:-} == *'#'* ]]; then
   usage >&2
   exit 2
 fi
@@ -23,30 +29,88 @@ fi
 flake=${1:-.}
 host=$(< /proc/sys/kernel/hostname)
 current=$(readlink -e /run/current-system)
-cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/nix-preview
-mkdir -p "$cache_dir"
 
-printf 'Building candidate for %s (without activation)...\n' "$host"
-candidate=$(nix build \
-  "$flake#nixosConfigurations.\"$host\".config.system.build.toplevel" \
-  --no-update-lock-file --out-link "$cache_dir/$host" --print-out-paths)
-
-printf '\nPackage versions and size changes:\n'
-nix store diff-closures "$current" "$candidate"
-
-sizes=$(nix path-info --json --json-format 1 --closure-size "$current" "$candidate")
-current_size=$(jq -er --arg path "$current" '.[$path].closureSize' <<< "$sizes")
-candidate_size=$(jq -er --arg path "$candidate" '.[$path].closureSize' <<< "$sizes")
-delta=$((candidate_size - current_size))
-sign=
-if (( delta > 0 )); then
-  sign=+
+reset='' bold='' cyan='' dim='' yellow='' green=''
+if [[ -t 1 && ${TERM:-dumb} != dumb && ! -v NO_COLOR ]]; then
+  reset=$'\033[0m'
+  bold=$'\033[1m'
+  cyan=$'\033[36m'
+  dim=$'\033[2m'
+  yellow=$'\033[33m'
+  green=$'\033[32m'
 fi
 
-printf '\nTotal closure (system and all dependencies):\n'
-printf '  Current:    %s\n' "$(numfmt --to=iec-i --suffix=B --format='%.2f' "$current_size")"
-printf '  Candidate:  %s\n' "$(numfmt --to=iec-i --suffix=B --format='%.2f' "$candidate_size")"
-printf '  Difference: %s%s\n' "$sign" "$(numfmt --to=iec-i --suffix=B --format='%.2f' -- "$delta")"
-printf '\nThis is closure size, not download size or disk space freed.\n'
-printf 'Old generations remain in the store. No configuration was activated.\n'
-printf 'Candidate retained at: %s\n' "$cache_dir/$host"
+printf '%s%s❄ snowfleet · prévia%s\n' "$bold" "$cyan" "$reset"
+printf '%s%s · avaliando versões, sem build%s\n' "$dim" "$host" "$reset"
+candidate=$(nix eval \
+  "$flake#nixosConfigurations.\"$host\".config" \
+  --json --no-update-lock-file --option allow-import-from-derivation false \
+  --apply '
+    config:
+    let
+      packages = config.environment.systemPackages ++ builtins.concatLists (
+        map (user: user.home.packages) (builtins.attrValues (config.home-manager.users or {}))
+      );
+    in map (package:
+      let storeName = builtins.unsafeDiscardStringContext (builtins.baseNameOf package.outPath);
+      in builtins.parseDrvName (builtins.substring 33 (builtins.stringLength storeName) storeName)
+    ) packages
+  ')
+
+installed=$(nix-store --query --requisites "$current" | jq -Rsc '
+  split("\n") | map(select(length > 0) | split("/")[-1] | .[33:] |
+    if test("-[^A-Za-z]") then capture("^(?<name>.*?)-(?<version>[^A-Za-z].*)$")
+    else {name: ., version: ""} end)
+')
+changes=$(printf '%s\n%s\n' "$installed" "$candidate" | jq -sc '
+  def versions:
+    group_by(.name) | map({key: .[0].name, value: (map(.version) | unique)}) | from_entries;
+  (.[0] | versions) as $current | (.[1] | versions) |
+  [to_entries[] | ($current[.key] // []) as $old |
+    select((.value - $old) | length > 0) |
+    {name: .key, current: $old, candidate: .value}]
+')
+count=$(jq 'length' <<< "$changes")
+absent=$(jq '[.[] | select(.current | length == 0)] | length' <<< "$changes")
+
+printf '\n'
+if (( count == 0 )); then
+  printf '%s✓ Todas as versões selecionadas já estão no sistema atual.%s\n' "$green" "$reset"
+else
+  rows=$(jq -r '
+    def display:
+      if length == 0 then "∅" else map(if . == "" then "ε" else . end) | join(", ") end;
+    .[] | [.name, (.current | display), (.candidate | display)] | @tsv
+  ' <<< "$changes")
+  name_width=6
+  old_width=5
+  new_width=9
+  while IFS=$'\t' read -r name old new; do
+    (( ${#name} <= name_width )) || name_width=${#name}
+    (( ${#old} <= old_width )) || old_width=${#old}
+    (( ${#new} <= new_width )) || new_width=${#new}
+  done <<< "$rows"
+
+  terminal_width=${COLUMNS:-80}
+  [[ $terminal_width =~ ^[1-9][0-9]*$ ]] || terminal_width=80
+
+  if (( name_width + old_width + new_width + 7 <= terminal_width )); then
+    printf '%s%-*s  %-*s     %s%s\n' "$dim" "$name_width" 'PACOTE' "$old_width" 'ATUAL' 'CANDIDATA' "$reset"
+    while IFS=$'\t' read -r name old new; do
+      printf '%s%-*s%s  %s%s%*s%s  →  %s%s%s\n' \
+        "$bold" "$name_width" "$name" "$reset" \
+        "$yellow" "$old" "$((old_width - ${#old}))" '' "$reset" "$green" "$new" "$reset"
+    done <<< "$rows"
+  else
+    while IFS=$'\t' read -r name old new; do
+      printf '%s%s%s\n' "$bold" "$name" "$reset"
+      printf '  atual      %s%s%s\n' "$yellow" "$old" "$reset"
+      printf '  candidata  %s%s%s\n\n' "$green" "$new" "$reset"
+    done <<< "$rows"
+  fi
+  printf '\n%sPacotes com versões diferentes: %s · ausentes no sistema atual: %s%s\n' \
+    "$bold" "$count" "$absent" "$reset"
+fi
+printf '\n%sNixOS + Home Manager · sem build ou ativação · tamanhos não medidos.\n' "$dim"
+printf 'Prévia parcial: sem remoções nem comparação de todas as dependências.\n'
+printf 'Uma versão já presente como dependência também conta como correspondência.%s\n' "$reset"

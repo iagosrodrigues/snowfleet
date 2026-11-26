@@ -11,7 +11,7 @@
 }:
 
 let
-  version = "0.6.0";
+  version = "0.9.0";
 
   # Stock upstream release: a Bun single-file executable (bun --compile) with
   # the Bun runtime and Drive SDK appended to the ELF as a trailing payload.
@@ -22,7 +22,7 @@ let
   # the checksum published on the download page.
   src = fetchurl {
     url = "https://proton.me/download/drive/cli/${version}/linux-x64/proton-drive";
-    hash = "sha512-539bJ6UagQY8I8FawKnwfg7FyGjnhnDzS0Wzw8Lmee12nmIleWuQDQ0Cc1oMUqIeunI1bzrWF94HbEBVMuaY3A==";
+    hash = "sha512-NTMCW6aa4RK2Tj4B+8wa0GiBNqQEP2z2pyiGln2F/c2ewjVHnC4RMXFhS+UiW/upNCdQmgXKWqYHHZJPp+kcqA==";
   };
 
   # Keep the binary byte-for-byte. The appended Bun payload is anchored to the
