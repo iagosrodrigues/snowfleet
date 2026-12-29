@@ -115,6 +115,7 @@ in
         personal-git
         work-git
         jujutsu
+        hunk
         # terminal / editors
         ghostty
         zed
