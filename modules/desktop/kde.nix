@@ -9,18 +9,6 @@
         xserver.enable = false;
       };
 
-      # Baloo can start before KWin exports WAYLAND_DISPLAY; its extractor then
-      # aborts on every file (Qt finds no display). KWin's wrapper claims its
-      # bus name only after updating the activation environment.
-      # Raw unit: services.* would also pin a minimal PATH on the daemon.
-      systemd.user.units."kde-baloo.service" = {
-        overrideStrategy = "asDropin";
-        text = ''
-          [Unit]
-          After=plasma-kwin_wayland.service
-        '';
-      };
-
       environment.plasma6.excludePackages = with pkgs.kdePackages; [
         elisa
         khelpcenter
@@ -204,6 +192,16 @@
         };
 
         configFile = {
+          "baloofilerc" = {
+            "Basic Settings"."Indexing-Enabled".value = true;
+            "General" = {
+              "only basic indexing".value = true;
+              "exclude folders" = {
+                value = "$HOME/Projects/";
+                shellExpand = true;
+              };
+            };
+          };
           "kdeglobals"."KDE"."SingleClick".value = false;
           # KWin must launch the input method itself to grant it the Wayland
           # input-method protocol; an XDG-autostarted fcitx5 gets none.
