@@ -31,7 +31,7 @@ in
         ssh
         tailscale
         virtualisation
-        k3s
+        # k3s
         platform-dns
       ];
       hm = with hm; [
@@ -86,7 +86,7 @@ in
     ai = {
       nixos = with nixos; [
         ollama
-        paperclip
+        # paperclip
       ];
       hm = with hm; [
         # claude-desktop omitted: main installs via llm-agents (e9ba5d9)
@@ -99,7 +99,7 @@ in
         # hex
         lmstudio
         ollama
-        paperclip
+        # paperclip
         wispr-flow
         zcode
       ];
