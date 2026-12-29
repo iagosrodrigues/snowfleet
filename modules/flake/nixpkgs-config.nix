@@ -85,6 +85,7 @@
           ladybird = final.callPackage ../../pkgs/ladybird.nix { };
           macos-goldengate-cursor = final.callPackage ../../pkgs/macos-goldengate-cursor.nix { };
           proton-drive-cli = final.callPackage ../../pkgs/proton-drive-cli.nix { };
+          wispr-flow = final.callPackage ../../pkgs/wispr-flow.nix { };
           # TEMPORARILY DISABLED (disk space) together with the organice inputs
           # in flake.nix and the profile entry in hosts/hellplace/profiles.nix.
           # organice-proton-sidecar = final.callPackage ../../pkgs/organice-proton-sidecar.nix {

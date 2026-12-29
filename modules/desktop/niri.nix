@@ -86,6 +86,21 @@
               matches = [ { app-id = socialAppIds; } ];
               open-on-workspace = "social";
             }
+            {
+              # Wispr Flow's transparent status pill must not steal focus or get framed.
+              matches = [
+                {
+                  app-id = "^wispr-flow$";
+                  title = "^(Status|Flow Status Indicator)$";
+                }
+              ];
+              open-focused = false;
+              draw-border-with-background = false;
+              focus-ring.off = _: { };
+              border.off = _: { };
+              shadow.off = _: { };
+              background-effect.blur = false;
+            }
           ];
 
           input = {

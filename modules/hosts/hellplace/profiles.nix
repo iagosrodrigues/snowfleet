@@ -96,10 +96,11 @@ in
         chatgpt-desktop
         comfyui
         delta
-        hex
+        # hex
         lmstudio
         ollama
         paperclip
+        wispr-flow
         zcode
       ];
     };
