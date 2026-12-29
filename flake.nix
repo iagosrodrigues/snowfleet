@@ -56,6 +56,11 @@
       url = "github:zed-industries/delta-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Hunk (hunk.dev) — terminal diff viewer with official Nix flake + HM module.
+    hunk = {
+      url = "github:modem-dev/hunk";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Hex (Anomaly) — local voice dictation; follows our nixpkgs so its glibc
     # matches the system graphics drivers (see hex docs/nix.md).
     hex = {
