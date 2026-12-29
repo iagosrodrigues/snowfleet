@@ -15,7 +15,7 @@ _: {
       };
     };
 
-  # Home-manager side: fish (login/SSH), nushell (Ghostty), carapace, starship, zoxide
+  # Home-manager side: fish (login/SSH), nushell (Ghostty), atuin, carapace, starship, zoxide
   flake.modules.homeManager.shell =
     { lib, pkgs, ... }:
     let
@@ -68,15 +68,30 @@ _: {
           environmentVariables.CARAPACE_BRIDGES = "fish,zsh,bash";
           settings = {
             show_banner = false;
+            status_line.enable = false;
             history = {
               file_format = "sqlite";
               sync_on_enter = true;
-              isolation = false;
+              isolation = true;
             };
             completions = {
               algorithm = "fuzzy";
               case_sensitive = false;
             };
+          };
+        };
+
+        atuin = {
+          enable = true;
+          enableNushellIntegration = true;
+          enableFishIntegration = true;
+          settings = {
+            auto_sync = false;
+            update_check = false;
+            workspaces = true;
+            style = "compact";
+            filter_mode = "global";
+            filter_mode_shell_up_key_binding = "session";
           };
         };
 
@@ -103,6 +118,7 @@ _: {
         sessionVariables.EDITOR = "nvim";
         persistence."/persist" = {
           directories = [
+            ".local/share/atuin"
             ".local/share/fish"
             ".local/share/zoxide"
           ];
