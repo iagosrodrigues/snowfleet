@@ -1,6 +1,7 @@
 require("conform").setup {
     formatters_by_ft = {
         lua = { "stylua" },
+        nix = { "nixfmt" },
         python = { "ruff_fix", "ruff_format", "ruff_organize_imports" },
         typescript = { "biome-check" },
         typescriptreact = { "biome-check" },
@@ -12,9 +13,12 @@ require("conform").setup {
         yaml = { "prettier" },
         css = { "biome-check" },
     },
+    format_after_save = {
+        lsp_format = "fallback",
+    },
 }
 
 vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
-vim.keymap.set("", "<leader>cf", function()
+vim.keymap.set({ "n", "x" }, "grf", function()
     require("conform").format { async = true, lsp_format = "fallback" }
-end, { desc = "[F]ormat buffer" })
+end, { desc = "Format buffer" })

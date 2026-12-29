@@ -25,7 +25,7 @@ Snowfleet does not unmount, move, or activate anything. Existing undo history in
 The module persists `~/.local/share/nvim` (plugins, parsers, and Mason),
 `~/.local/state/nvim` (including undo history), and `~/.cache/nvim`.
 
-Requires Neovim 0.12 or later with `vim.pack` and Git. Plugins load at startup
+Requires Neovim 0.13 or later with `vim.pack` and Git. Plugins load at startup
 from the explicit list in `lua/iagosrodrigues/init_pack.lua`; their setup and
 keymaps live in `lua/iagosrodrigues/plugins/`.
 
@@ -62,10 +62,10 @@ Language servers are installed by Mason (Lua, Rust, TypeScript, and Tailwind).
 The visual `<leader>ex` command additionally requires the `claude` CLI to be
 installed and authenticated.
 
-Update plugins with `:lua vim.pack.update()`. Review the update buffer and follow
-its instructions to apply the changes, then restart Neovim. To update just one
-plugin, use its repository name, for example
-`:lua vim.pack.update({ "blink.cmp" })`.
+Update plugins with `:packupdate`. Review the update buffer and follow
+its instructions (`:w`) to apply the changes, then restart Neovim (`:restart`).
+To update just one plugin, pass its repository name, for example
+`:packupdate blink.cmp`.
 
 To remove a plugin, remove its entry and setup from the configuration, restart
-Neovim, then run `:lua vim.pack.del({ "plugin-name" })`.
+Neovim, then run `:packdel plugin-name`.

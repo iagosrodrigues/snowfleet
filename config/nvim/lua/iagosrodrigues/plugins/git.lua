@@ -26,20 +26,15 @@ require("gitsigns").setup {
     },
 
     on_attach = function(bufnr)
-        vim.keymap.set(
-            "n",
-            "<leader>H",
-            require("gitsigns").preview_hunk,
-            { buffer = bufnr, desc = "Preview git hunk" }
-        )
+        vim.keymap.set("n", "<leader>H", require("gitsigns").preview_hunk, { buf = bufnr, desc = "Preview git hunk" })
 
         vim.keymap.set("n", "]]", function()
             require("gitsigns").nav_hunk "next"
-        end, { buffer = bufnr, desc = "Next git hunk" })
+        end, { buf = bufnr, desc = "Next git hunk" })
 
         vim.keymap.set("n", "[[", function()
             require("gitsigns").nav_hunk "prev"
-        end, { buffer = bufnr, desc = "Previous git hunk" })
+        end, { buf = bufnr, desc = "Previous git hunk" })
     end,
 }
 
@@ -65,8 +60,8 @@ vim.keymap.set("n", "<leader>Gs", function()
     require("gitsigns").stage_hunk()
 end, { desc = "Stage Hunk" })
 vim.keymap.set("n", "<leader>Gu", function()
-    require("gitsigns").undo_stage_hunk()
-end, { desc = "Undo Stage Hunk" })
+    require("gitsigns").stage_hunk()
+end, { desc = "Toggle Stage Hunk" })
 vim.keymap.set("n", "<leader>Gd", function()
     vim.cmd "Gitsigns diffthis HEAD"
 end, { desc = "Git Diff HEAD" })

@@ -14,6 +14,7 @@ _: {
       home.packages = with pkgs; [
         git
         stylua
+        nixfmt
         clang
         tree-sitter
         curl

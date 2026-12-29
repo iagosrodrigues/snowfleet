@@ -1,14 +1,15 @@
 -- Explain a visual selection with Claude, streamed into a floating window.
 local M = {}
 
--- Yank the current visual selection without clobbering the user's registers.
+-- Read the current visual selection without touching any registers.
 local function get_visual_selection()
-    local save_reg = vim.fn.getreg("z")
-    local save_type = vim.fn.getregtype("z")
-    vim.cmd('noautocmd silent normal! "zy')
-    local text = vim.fn.getreg("z")
-    vim.fn.setreg("z", save_reg, save_type)
-    return text
+    local mode = vim.fn.mode()
+    if mode ~= "v" and mode ~= "V" and mode ~= "\22" then
+        return ""
+    end
+    local lines = vim.fn.getregion(vim.fn.getpos "v", vim.fn.getpos ".", { type = mode })
+    vim.api.nvim_feedkeys(vim.keycode "<Esc>", "nx", false)
+    return table.concat(lines, "\n")
 end
 
 local function build_prompt(code, ft)
@@ -45,12 +46,12 @@ local function open_float()
     vim.wo[win].linebreak = true
     vim.wo[win].conceallevel = 2
 
-    for _, key in ipairs({ "q", "<Esc>" }) do
+    for _, key in ipairs { "q", "<Esc>" } do
         vim.keymap.set("n", key, function()
             if vim.api.nvim_win_is_valid(win) then
                 vim.api.nvim_win_close(win, true)
             end
-        end, { buffer = buf, nowait = true, silent = true })
+        end, { buf = buf, nowait = true, silent = true })
     end
 
     return buf, win
@@ -123,7 +124,7 @@ function M.explain()
         end
         pending = pending .. data
         while true do
-            local nl = pending:find("\n")
+            local nl = pending:find "\n"
             if not nl then
                 break
             end

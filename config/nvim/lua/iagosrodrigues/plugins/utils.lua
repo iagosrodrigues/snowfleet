@@ -27,4 +27,4 @@ require("mini.surround").setup()
 require("mini.pairs").setup()
 require("mini.icons").setup {}
 
-vim.keymap.set("n", "<leader>u", ":UndotreeToggle<CR>", { desc = "Toggle UndoTree" })
+vim.keymap.set("n", "<leader>u", "<cmd>UndotreeToggle<CR>", { desc = "Toggle UndoTree" })

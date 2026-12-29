@@ -3,7 +3,6 @@ local opt = vim.opt
 
 o.guicursor = ""
 
-o.encoding = "utf-8"
 o.fileencoding = "utf-8"
 
 o.nu = true

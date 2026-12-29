@@ -16,29 +16,20 @@ map({ "n", "v", "i" }, "<S-Down>", "<nop>")
 map({ "n", "v", "i" }, "<S-Left>", "<nop>")
 map({ "n", "v", "i" }, "<S-Right>", "<nop>")
 
-map("v", "J", ":m '>+1<CR>gv=gv")
-map("v", "K", ":m '<-2<CR>gv=gv")
+map("x", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
+map("x", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
 
-map("n", "J", "mzJ`z")
-map("n", "Y", "yg$")
-map("x", "<leader>p", '"_dP')
-map("n", "=ap", "ma=ap'a")
-map("n", "<leader>zig", "<cmd>LspRestart<CR>")
+map("n", "J", "mzJ`z", { desc = "Join lines keeping cursor" })
+map("n", "=ap", "ma=ap'a", { desc = "Indent paragraph keeping cursor" })
+map("n", "<leader>zig", "<cmd>lsp restart<CR>", { desc = "Restart LSP clients" })
 
-map({ "n", "v" }, "<leader>y", '"+y')
-map("n", "<leader>Y", '"+Y')
+map({ "n", "x" }, "<leader>y", '"+y', { desc = "Yank to system clipboard" })
+map("n", "<leader>Y", '"+y$', { desc = "Yank to end of line to system clipboard" })
 
 map("i", "<C-c>", "<Esc>")
 
-map({ "n", "v" }, "<leader>d", '"_d')
+map({ "n", "x" }, "<leader>d", '"_d', { desc = "Delete without yanking" })
 
-map("v", "Q", "<nop>")
-
-map("v", "<leader>ex", function()
+map("x", "<leader>ex", function()
     require("iagosrodrigues.explain").explain()
 end, { desc = "Explain selection with Claude" })
-
-map("n", "<C-k>", "<cmd>cnext<CR>zz")
-map("n", "<C-j>", "<cmd>cprev<CR>zz")
-map("n", "<leader>k", "<cmd>lnext<CR>zz")
-map("n", "<leader>j", "<cmd>lprev<CR>zz")

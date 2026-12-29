@@ -2,7 +2,7 @@
 vim.g.loaded_gzip = 1
 vim.g.loaded_tarPlugin = 1
 vim.g.loaded_tutor_mode_plugin = 1
-vim.g.loaded_zipPlugin = 1
+vim.g.loaded_nvim_zip_plugin = 1
 
 vim.api.nvim_create_autocmd("PackChanged", {
     group = vim.api.nvim_create_augroup("PluginBuilds", { clear = true }),
@@ -12,7 +12,9 @@ vim.api.nvim_create_autocmd("PackChanged", {
             return
         end
         if data.spec.name == "nvim-treesitter" then
-            vim.cmd.packadd "nvim-treesitter"
+            if not data.active then
+                vim.cmd.packadd "nvim-treesitter"
+            end
             vim.cmd "TSUpdate"
         end
     end,
@@ -25,9 +27,9 @@ vim.pack.add({
     { src = "https://github.com/folke/tokyonight.nvim.git", version = "main" },
     { src = "https://github.com/rafamadriz/friendly-snippets.git", version = "main" },
     { src = "https://github.com/saghen/blink.cmp.git", version = vim.version.range "1" },
-    { src = "https://github.com/williamboman/mason.nvim.git", version = "main" },
+    { src = "https://github.com/mason-org/mason.nvim.git", version = "main" },
     { src = "https://github.com/neovim/nvim-lspconfig.git", version = "master" },
-    { src = "https://github.com/williamboman/mason-lspconfig.nvim.git", version = "main" },
+    { src = "https://github.com/mason-org/mason-lspconfig.nvim.git", version = "main" },
     { src = "https://github.com/j-hui/fidget.nvim.git", version = "main" },
     { src = "https://github.com/nvim-treesitter/nvim-treesitter.git", version = "main" },
     { src = "https://github.com/laytan/cloak.nvim.git", version = "main" },
@@ -41,7 +43,7 @@ vim.pack.add({
     { src = "https://github.com/tpope/vim-sleuth.git", version = "master" },
     { src = "https://github.com/folke/lazydev.nvim.git", version = "main" },
     { src = "https://github.com/folke/flash.nvim.git", version = "main" },
-    { src = "https://github.com/echasnovski/mini.nvim.git", version = "main" },
+    { src = "https://github.com/nvim-mini/mini.nvim.git", version = "main" },
     { src = "https://github.com/mbbill/undotree.git", version = "master" },
 }, { load = true })
 

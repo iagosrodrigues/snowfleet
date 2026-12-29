@@ -16,22 +16,13 @@ vim.lsp.config("zls", {
         },
     },
 })
+vim.lsp.enable "zls"
 vim.g.zig_fmt_parse_errors = 0
 vim.g.zig_fmt_autosave = 0
 
 vim.lsp.config("lua_ls", {
     settings = {
         Lua = {
-            runtime = {
-                version = "LuaJIT",
-            },
-            diagnostics = {
-                globals = { "vim" },
-            },
-            workspace = {
-                library = { vim.env.VIMRUNTIME },
-                checkThirdParty = false,
-            },
             format = {
                 enable = true,
                 -- Put format options here
@@ -75,7 +66,7 @@ vim.diagnostic.config {
         focusable = false,
         style = "minimal",
         border = "rounded",
-        source = "always",
+        source = true,
         header = "",
         prefix = "",
     },
