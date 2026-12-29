@@ -18,6 +18,7 @@ _: {
           lilex
           maple-mono.variable
           nerd-fonts.jetbrains-mono
+          nerd-fonts.martian-mono
           nerd-fonts.symbols-only
           noto-fonts-cjk-sans
           noto-fonts-cjk-serif

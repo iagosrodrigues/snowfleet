@@ -9,9 +9,10 @@ _: {
           background-opacity = 1;
           command = lib.getExe pkgs.nushell;
           font-family = [
-            "Anthrosevka Mono"
+            "Martian Mono"
             "Symbols Nerd Font"
           ];
+          font-size = 13;
           theme = "Night Owl";
         };
       };
