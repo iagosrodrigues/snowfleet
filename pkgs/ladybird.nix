@@ -19,6 +19,7 @@
   libxcb-util,
   libxcb-wm,
   libxkbcommon,
+  pipewire,
   vulkan-loader,
   wayland,
   xdg-utils,
@@ -28,17 +29,17 @@ let
   pname = "ladybird";
   # Official Ubuntu 24.04 (noble) APT packages bundle their own Qt 6.11, ICU 78,
   # and LGPL FFmpeg, avoiding ABI coupling to nixpkgs' Qt6.
-  debVersion = "2026.47.8-1~ubuntu24.04";
+  debVersion = "2026.51.1-1~ubuntu24.04";
   version = lib.head (lib.splitString "-" debVersion);
 
   architectures = {
     x86_64-linux = {
       debArch = "amd64";
-      hash = "sha256-9FvU+CL0Xr8cqKjARNQqnamfqA+rqwm4Rd9z6o0dZyY=";
+      hash = "sha256-/2Ri12CF9l0HXyzqv/sXaZQjtgow4aeAUzcPXuh+q7U=";
     };
     aarch64-linux = {
       debArch = "arm64";
-      hash = "sha256-VyVyCmMm8hHpSt4qL/5+b29CSPmD0W2fSxn+pz1lqDo=";
+      hash = "sha256-mFbWOygYwgPqeds8XgORqT13FoF9bxKCHkjS8YDwD2E=";
     };
   };
 
@@ -75,6 +76,7 @@ stdenv.mkDerivation {
     libxcb-util
     libxcb-wm
     libxkbcommon
+    pipewire
     vulkan-loader
     wayland
   ];
@@ -110,14 +112,14 @@ stdenv.mkDerivation {
     cp -a source/usr/share/. "$out/share/"
 
     substituteInPlace "$out/share/applications/org.ladybird.Ladybird.desktop" \
-      --replace-fail "/opt/ladybird/bin/Ladybird" "$out/bin/ladybird"
+      --replace-fail "/opt/ladybird/bin/ladybird" "$out/bin/ladybird"
 
     substituteInPlace "$out/share/dbus-1/services/org.ladybird.Ladybird.service" \
-      --replace-fail "/opt/ladybird/bin/Ladybird" "$out/bin/ladybird"
+      --replace-fail "/opt/ladybird/bin/ladybird" "$out/bin/ladybird"
 
     # Pin Qt plugin discovery to the bundled Qt 6.11 tree so a host KDE/Qt
     # session's QT_PLUGIN_PATH cannot inject ABI-mismatched plugins.
-    makeWrapper "$out/opt/ladybird/bin/Ladybird" "$out/bin/ladybird" \
+    makeWrapper "$out/opt/ladybird/bin/ladybird" "$out/bin/ladybird" \
       --set QT_PLUGIN_PATH "$out/opt/ladybird/Qt6/plugins" \
       --unset QT_QPA_PLATFORM_PLUGIN_PATH \
       --unset QML2_IMPORT_PATH \
