@@ -137,6 +137,8 @@ in
         obs-studio
         davinci-resolve
         blender
+        bambu-studio
+        orca-slicer
         mongodb-compass
         reverse-engineering
       ];
