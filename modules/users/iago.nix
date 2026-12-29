@@ -11,6 +11,7 @@ in
         "adbusers"
         "docker"
         "input"
+        "kvm"
         "libvirtd"
         "networkmanager"
         "render"
