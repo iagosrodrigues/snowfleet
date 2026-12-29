@@ -12,6 +12,7 @@ _: {
           llm-agents.codex
           llm-agents.crush
           llm-agents.cursor-agent
+          llm-agents.docker-sbx
           llm-agents.antigravity-cli
           llm-agents.antigravity-hub
           llm-agents.grok
@@ -55,6 +56,9 @@ _: {
           ".orca" # orca keybindings.json, agent-hooks, drops, templates
           "orca" # orca default workspaceDir (~/orca/workspaces): the git worktrees it creates
           ".pi"
+          ".sbx" # docker-sbx (sandboxd state, microVM disks, sockets)
+          ".config/sbx"
+          ".local/share/sbx"
         ];
       };
     };
