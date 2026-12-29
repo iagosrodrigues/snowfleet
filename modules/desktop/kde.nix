@@ -23,7 +23,7 @@
     };
 
   flake.modules.homeManager.kde =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       imports = [ inputs.plasma-manager.homeModules.plasma-manager ];
 
@@ -32,13 +32,14 @@
         # theme into ~/.icons and ~/.local/share/icons: sandboxes that share
         # $HOME but not /etc/profiles (Steam's pressure-vessel runtime, umu)
         # cannot see the profile copy and fall back to another theme.
-        # KWin renders the theme's SVGs at any size; X11 clients use its XCursor
-        # sizes 24-120 (incl. 30), so keep the size on one of those.
+        # KWin renders the theme's SVGs at any size (nominal_size 24 = 1x macOS
+        # "Normal"); X11 clients use its XCursor sizes 24-120, so keep the size
+        # on one of those.
         pointerCursor = {
           enable = true;
           package = pkgs.macos-goldengate-cursor;
           name = "macOS-GoldenGate";
-          size = 60;
+          size = 24;
         };
 
         sessionVariables = {
@@ -112,8 +113,8 @@
           widgetStyle = "breeze";
           iconTheme = "breeze-dark";
           cursor = {
-            theme = "macOS-GoldenGate";
-            size = 60;
+            inherit (config.home.pointerCursor) size;
+            theme = config.home.pointerCursor.name;
           };
         };
 

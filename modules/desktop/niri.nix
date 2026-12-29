@@ -69,7 +69,7 @@
 
           cursor = {
             xcursor-theme = "macOS-GoldenGate";
-            xcursor-size = 60;
+            xcursor-size = 24;
           };
 
           window-rules = [
