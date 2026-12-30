@@ -11,7 +11,6 @@ _: {
           llm-agents.claude-code
           llm-agents.codex
           llm-agents.crush
-          llm-agents.cursor-agent
           llm-agents.docker-sbx
           llm-agents.antigravity-cli
           llm-agents.antigravity-hub
