@@ -7,13 +7,7 @@
       {
         options = {
           programs.rex.enable = lib.mkEnableOption "Rex";
-          services.rex = {
-            enable = lib.mkEnableOption "the Rex server";
-            tailscale = {
-              enable = lib.mkEnableOption "Rex's Tailscale node";
-              hostname = lib.mkOption { type = lib.types.str; };
-            };
-          };
+          services.rex.enable = lib.mkEnableOption "the Rex server";
         };
       };
   };

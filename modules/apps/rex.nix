@@ -16,24 +16,14 @@
       nix.settings.netrc-file = config.age.secrets.rex-netrc.path;
     };
 
-  # Personal server as a systemd user service; programs.rex (terminfo, SSH
-  # fallback via programs.ssh) comes with it.
+  # Personal server as a systemd user service; remote clients connect over SSH
+  # through the system tailscaled instead of running a second Tailscale node.
   flake.modules.homeManager.rex = _: {
     imports = [ inputs.rex.homeManagerModules.default ];
 
-    services.rex = {
-      enable = true;
-      # Rex runs its own tailnet node inside the server (not the system
-      # tailscaled), at https://hellplace-rex.<tailnet>.ts.net. Only the
-      # account that enrolled it may connect; its identity lives in the
-      # persisted state directory, so enrollment happens once.
-      tailscale = {
-        enable = true;
-        hostname = "hellplace-rex";
-      };
-    };
+    services.rex.enable = true;
 
-    # Server state ($XDG_STATE_HOME/rex), e.g. its Tailscale identity.
+    # Server state ($XDG_STATE_HOME/rex).
     home.persistence."/persist".directories = [ ".local/state/rex" ];
   };
 }
