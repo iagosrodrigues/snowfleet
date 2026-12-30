@@ -29,17 +29,17 @@ let
   pname = "ladybird";
   # Official Ubuntu 24.04 (noble) APT packages bundle their own Qt 6.11, ICU 78,
   # and LGPL FFmpeg, avoiding ABI coupling to nixpkgs' Qt6.
-  debVersion = "2026.51.1-1~ubuntu24.04";
+  debVersion = "2026.52.1-1~ubuntu24.04";
   version = lib.head (lib.splitString "-" debVersion);
 
   architectures = {
     x86_64-linux = {
       debArch = "amd64";
-      hash = "sha256-/2Ri12CF9l0HXyzqv/sXaZQjtgow4aeAUzcPXuh+q7U=";
+      hash = "sha256-lKtSymIJjBdLeJEkUnHqJME6SUjgTR9emn9Dx+ZLQjU=";
     };
     aarch64-linux = {
       debArch = "arm64";
-      hash = "sha256-mFbWOygYwgPqeds8XgORqT13FoF9bxKCHkjS8YDwD2E=";
+      hash = "sha256-ZT31mq+CzG2Uwi+lS9ZeREAOoa0raVYRgosoi2r1K5U=";
     };
   };
 
